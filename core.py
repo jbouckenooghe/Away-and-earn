@@ -30,7 +30,8 @@ def load():
     meta = {
         "price": json.load(open(M / "price_meta.json")),
         "booking": json.load(open(M / "booking_meta.json")),
-        "season": json.load(open(M / "seasonality.json")),
+        "season": json.load(open(M / "seasonality.json"))["cities"],
+        "events": json.load(open(M / "seasonality.json"))["events"],
         "growth": json.load(open(M / "growth.json")),
         "hoods": json.load(open(D / "neighborhoods.json")),
         "summary": json.load(open(D / "summary.json")),
@@ -113,9 +114,12 @@ def trip(apts: list[dict], start: date, end: date, models=None):
         for d in ns:
             years = max(0.0, (d - SNAPSHOT).days / 365)
             price = p_now[i] * s["price_season"][str(d.month)] * (1 + g) ** years
-            odds = b_now[i] / (1 - b_now[i]) * s["demand_month"][str(d.month)] * s["weekday_odds"][str(d.weekday())]
+            wk = str(min((d.timetuple().tm_yday - 1) // 7, 51))
+            odds = b_now[i] / (1 - b_now[i]) * s["demand_week"][wk] * s["weekday_odds"][str(d.weekday())]
             prob = float(np.clip(odds / (1 + odds), 0.02, 0.95))
-            per.append({"date": d, "price": float(price), "prob": prob, "earn": float(price * prob)})
+            event = next((e["name"] for e in meta["events"] if e["city"] == a["city"] and e["start"] <= d.isoformat() <= e["end"]), None)
+            per.append({"date": d, "price": float(price), "prob": prob, "earn": float(price * prob),
+                        "busy": int(wk) in s["busy_weeks"], "event": event})
         nd = pd.DataFrame(per)
         out.append({"price_now": float(p_now[i]), "book_now": float(b_now[i]), "nights": nd,
                     "income": float(nd["earn"].sum()) if len(nd) else 0.0,
@@ -143,7 +147,7 @@ def what_if(apt: dict, start: date, end: date, top: int = 4):
     if apt["min_nights"] > 1:
         variants.append(dict(apt, min_nights=1)); labels.append("Allow one-night stays")
     if apt["rating"] < 4.9:
-        variants.append(dict(apt, rating=round(apt["rating"] + 0.2, 1))); labels.append(f"Reach a {apt['rating'] + 0.2:.1f} guest rating")
+        variants.append(dict(apt, rating=4.9)); labels.append("Earn great reviews (4.9★)")
     res = trip([apt] + variants, start, end)
     base = res[0]["income"]
     gains = sorted(((labels[i], r["income"] - base) for i, r in enumerate(res[1:])), key=lambda x: -x[1])
@@ -194,8 +198,8 @@ def apply_changes(apt: dict, labels: list[str]) -> dict:
             out["amenities"].append(inv[l])
         elif l == "Allow one-night stays":
             out["min_nights"] = 1
-        elif l.startswith("Reach a "):
-            out["rating"] = float(l.split()[2])
+        elif l == "Earn great reviews (4.9★)":
+            out["rating"] = 4.9
     return out
 
 

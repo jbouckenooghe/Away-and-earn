@@ -20,7 +20,7 @@ st.markdown(f"""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap');
 .stApp {{ background: {SAND}; font-family: 'DM Sans', sans-serif; color: {INK}; }}
-.block-container {{ max-width: 1180px; padding-top: 1.6rem; }}
+.block-container {{ max-width: 1440px; padding-top: 1.6rem; }}
 h1, h2, h3, h4 {{ font-family: 'DM Serif Display', serif !important; font-weight: 400 !important; color: {INK}; letter-spacing: 0; }}
 p, li, label, .stMarkdown {{ font-size: 16px; }}
 [data-testid="stWidgetLabel"] p {{ font-size: 16px !important; color: {MUTED}; }}
@@ -60,13 +60,18 @@ header[data-testid="stHeader"], [data-testid="stToolbar"], footer {{ display: no
 .type {{ background: {PAPER}; border: 1px solid {LINE}; border-radius: 12px; padding: 18px 20px; font-size: 16px; line-height: 1.55; margin-bottom: 8px; }}
 .type .tname {{ font-family: 'DM Serif Display', serif; font-size: 26px; color: {CLAY}; margin-bottom: 4px; }}
 .card.withphoto {{ border-radius: 0 0 12px 12px; }}
-.photo {{ height: 190px; border-radius: 12px 12px 0 0; background-size: cover; background-position: center; position: relative; margin-bottom: -12px; }}
+.photo {{ height: 240px; border-radius: 12px 12px 0 0; background-size: cover; background-position: center; position: relative; margin-bottom: -12px; }}
 .photo span {{ position: absolute; left: 18px; bottom: 24px; color: #fff; font-family: 'DM Serif Display', serif; font-size: 24px; text-shadow: 0 1px 8px rgba(0,0,0,.45); }}
 .credit {{ font-size: 12px; color: {MUTED}; text-align: right; margin: 14px 0 -6px; position: relative; top: -2px; }}
 [data-testid="stHeaderActionElements"] {{ display: none !important; }}
 .card .kicker {{ font-size: 17px; opacity: .92; }}
 .card .range {{ font-size: 16px; opacity: .9; margin-top: -2px; }}
-.card .chg {{ display: inline-block; margin-top: 12px; background: rgba(244,238,230,.16); padding: 6px 12px; border-radius: 999px; font-size: 15px; }}
+.chg {{ display: inline-block; margin: 14px 0 0; background: #E5ECEC; color: {SEA}; padding: 8px 14px; border-radius: 999px; font-size: 16px; }}
+.best {{ font-size: 16px; margin: 2px 0 10px; }}
+.legend {{ display: flex; flex-wrap: wrap; gap: 18px; font-size: 14px; color: {MUTED}; margin: 0 0 12px; }}
+.legend .sw {{ display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 2px; }}
+.legend .dot {{ margin: 0 4px 0 0; }}
+.dot {{ display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: {CLAY}; margin-left: 4px; vertical-align: middle; }}
 .card .tangible {{ font-size: 19px; margin-top: 16px; }}
 .cal {{ display: flex; flex-wrap: wrap; gap: 28px; margin: 6px 0 10px; }}
 .month {{ flex: 1 1 300px; max-width: 420px; }}
@@ -130,8 +135,12 @@ def calendar_html(nd: pd.DataFrame) -> str:
                 t = 0.5 if hi == lo else (r.earn - lo) / (hi - lo)
                 bg = f"rgba(31,78,95,{0.18 + 0.82 * t:.2f})"
                 fg = PAPER if t > 0.45 else INK
-                cells.append(f'<div class="day on" style="background:{bg};color:{fg}" title="{d:%a %d %b}: €{r.price:.0f} × {r.prob * 100:.0f}% = €{r.earn:.0f}">'
-                             f'<span>{d.day}</span><b>€{r.earn:.0f}</b></div>')
+                mark = '<i class="dot"></i>' if r.busy else ""
+                has_ev = isinstance(r.event, str)
+                ev = f" · {r.event}" if has_ev else ""
+                ring = f";box-shadow:inset 0 0 0 2px {CLAY}" if has_ev else ""
+                cells.append(f'<div class="day on" style="background:{bg};color:{fg}{ring}" title="{d:%a %d %b}{ev}: €{r.price:.0f} × {r.prob * 100:.0f}% = €{r.earn:.0f}">'
+                             f'<span>{d.day}{mark}</span><b>€{r.earn:.0f}</b></div>')
             d += timedelta(days=1)
         out.append(f'<div class="month"><div class="mname">{MONTHS[m - 1]} {y}</div><div class="grid">{"".join(cells)}</div></div>')
         y, m = (y + 1, 1) if m == 12 else (y, m + 1)
@@ -178,9 +187,10 @@ with tab_calc:
         ptype = st.segmented_control("It's a…", ["Apartment", "House", "Loft"], default="Apartment") or "Apartment"
         c1, c2 = st.columns(2)
         bedrooms = c1.number_input("Bedrooms", 0, 6, 2, help="0 = studio")
-        bathrooms = c2.number_input("Bathrooms", 0.5, 4.0, 1.0, step=0.5)
+        bathrooms = c2.number_input("Bathrooms", 1, 4, 1, help="A room with a shower or a bath.")
         beds = c1.number_input("Beds", 1, 10, 2)
-        guests = c2.number_input("Sleeps", 1, 12, 4)
+        guests = c2.number_input("Max. guests", 1, 12, 4, help="How many people can stay over.")
+        extra_toilet = st.checkbox("Separate extra toilet", help="A toilet outside the bathroom. Airbnb counts it as half a bathroom.")
 
         st.subheader("What's in it?")
         chosen = []
@@ -196,8 +206,7 @@ with tab_calc:
                 if cols[i % 2].checkbox(label, value=label in {"Heating", "TV"}, key=f"am_{label}"):
                     chosen.append(label)
             min_nights = st.selectbox("Minimum stay", [1, 2, 3, 5, 7], index=1, format_func=lambda n: f"{n} night" + ("s" if n > 1 else ""))
-            rating = st.select_slider("The guest rating you expect", options=[4.3, 4.5, 4.6, 4.7, 4.8, 4.9, 5.0], value=4.8,
-                                      help="Most places in these cities score between 4.6 and 4.9.")
+        rating = 4.8  # a new host has no reviews yet: we use the typical score in the data
 
     with right:
         pic = core.D / "photos" / f"{city.lower()}.jpg"
@@ -205,14 +214,15 @@ with tab_calc:
             import base64
             credits = json.load(open(core.D / "photos" / "credits.json")) if (core.D / "photos" / "credits.json").exists() else {}
             b64 = base64.b64encode(pic.read_bytes()).decode()
+            focus = {"Brussels": "center 20%", "Antwerp": "center 55%", "Ghent": "center 45%"}[city]
             credit = f'<div class="credit">Photo: {credits[city]}</div>' if credits.get(city) else ""
-            st.markdown(f'<div class="photo" style="background-image:url(data:image/jpeg;base64,{b64})"><span>{hood}, {city}</span></div>{credit}', unsafe_allow_html=True)
+            st.markdown(f'<div class="photo" style="background-image:url(data:image/jpeg;base64,{b64});background-position:{focus}"><span>{hood}, {city}</span></div>{credit}', unsafe_allow_html=True)
         if not isinstance(dates, (tuple, list)) or len(dates) < 2 or dates[1] <= dates[0]:
             st.info("Pick the day you leave and the day you come back.")
             st.stop()
         start, end = dates[0], dates[1]
-        base_apt = dict(city=city, neighborhood=hood, type=ptype, bedrooms=int(bedrooms), bathrooms=float(bathrooms), beds=int(beds),
-                        guests=int(guests), min_nights=int(min_nights), rating=float(rating), amenities=chosen, lat=lat, lon=lon)
+        base_apt = dict(city=city, neighborhood=hood, type=ptype, bedrooms=int(bedrooms), bathrooms=float(bathrooms) + (0.5 if extra_toilet else 0),
+                        beds=int(beds), guests=int(guests), min_nights=int(min_nights), rating=float(rating), amenities=chosen, lat=lat, lon=lon)
         if hood not in HOODS[city]:
             base_apt["neighborhood"] = hood_opts[0]
         tips = core.what_if(base_apt, start, end, top=5)
@@ -222,38 +232,63 @@ with tab_calc:
         res = core.trip([apt], start, end)[0]
         base_income = core.trip([base_apt], start, end)[0]["income"] if picked else res["income"]
         lo_r, hi_r = core.precision_band(apt, start, end)
-        n = len(res["nights"])
-        booked = res["nights"]["prob"].sum()
+        nd = res["nights"]
+        n = len(nd)
+        booked = nd["prob"].sum()
 
         def r50(v):
             return 50 * round(v / 50) if v >= 500 else 10 * round(v / 10)
 
-        extra = (f'<div class="chg">With your {len(picked)} change{"s" if len(picked) > 1 else ""}: <b>+{eur(res["income"] - base_income)}</b></div>'
-                 if picked else "")
         budget_line = ""
         if budget:
             cover = res["income"] / budget * 100
             budget_line = (f'<div style="font-size:18px;margin-top:14px">That covers <b>{cover:.0f}%</b> of your {eur(budget)} trip.</div>'
                            f'<div class="bar"><div style="width:{min(cover, 100):.0f}%"></div></div>')
-        growth = f'<div class="note">Prices rise about {res["growth"] * 100:.0f}% a year, so that is included too.</div>' if res["years_ahead"] > 0.05 else ""
         st.markdown(f"""
 <div class="card{' withphoto' if pic.exists() else ''}">
   <div class="kicker">Your {n} nights away could bring in {info("For every night you're away: the predicted price × the chance that night gets booked, added up. Airbnb's fees and cleaning costs are not included.")}</div>
   <div class="big">{eur(res['income'])}</div>
-  <div class="range">likely between {eur(r50(res['income'] * lo_r))} and {eur(r50(res['income'] * hi_r))} {info("How precise our estimate is for a typical place like yours: we retrained the models 15 times on resampled data, and 8 out of 10 versions landed in this range. Individual hosts can earn much more or less, depending on their photos, reviews and how quickly they reply.")}</div>
-  {extra}
+  <div class="range">likely between {eur(r50(res['income'] * lo_r))} and {eur(r50(res['income'] * hi_r))} {info("How precise our estimate is for a typical place like yours: we retrained the models 15 times on resampled data, and 8 out of 10 versions landed in this range. Great photos and quick replies can put you above it.")}</div>
   <div class="tangible">That's about <b>{eur(res['income'] / max(n, 1))}</b> for every day you're away.</div>
   {budget_line}
   <div class="row">
-    <div><div class="num">{eur(res['avg_price'])}</div>per night {info("Predicted by the price model from your place's features, adjusted for the season.")}</div>
-    <div><div class="num">{booked:.0f} of {n}</div>nights likely booked {info("Predicted by the booking model from how often similar places were really booked, adjusted for the month and the day of the week.")}</div>
+    <div><div class="num">{eur(res['avg_price'])}</div>per night {info("Predicted by the price model from your place's features, adjusted for the season and for prices rising over time.")}</div>
+    <div><div class="num">{booked:.0f} of {n}</div>nights likely booked {info("Predicted by the booking model from how often similar places were really booked, adjusted for the week of the year and the day of the week.")}</div>
   </div>
-  {growth}
 </div>""", unsafe_allow_html=True)
 
-        st.markdown(f"### Your trip, night by night {info('Darker nights are expected to earn more: weekends and busy months get booked more often. Hover a night to see the price and the booking chance.')}",
+        # quick wins, right under the amount so the effect is visible at once
+        if picked:
+            st.markdown(f'<div class="chg">With your {len(picked)} change{"s" if len(picked) > 1 else ""}: <b>+{eur(res["income"] - base_income)}</b> compared to now</div>', unsafe_allow_html=True)
+        n_list = sum(v["final"] for v in META["prep"]["cities"].values())
+        st.markdown(f"### Recommended for your place {info('These recommendations come from the models, not from general tips. We add each change to your place, run both models again on your dates and rank the changes by extra income. The models learned these effects from what similar listings earn. Only changes you can make without renovating are included.')}",
                     unsafe_allow_html=True)
-        st.markdown(calendar_html(res["nights"]), unsafe_allow_html=True)
+        if tips:
+            best_t, best_g = tips[0]
+            st.markdown(f'<div class="best">Based on {n_list:,} listings in the data, the change that adds the most for your trip is <b>{best_t.lower()}</b> (about <b>+{eur(best_g)}</b>). Tap one or more to see the new amount:</div>', unsafe_allow_html=True)
+            st.pills("Recommended changes", list(tip_labels), selection_mode="multi", key="tips", label_visibility="collapsed")
+        else:
+            st.markdown('<div class="small">We couldn\'t find a quick change that adds income for these dates.</div>', unsafe_allow_html=True)
+
+        events = sorted({e for e in nd["event"] if isinstance(e, str)})
+        notes = []
+        if events:
+            notes.append(f"Your trip overlaps with the <b>{', '.join(events)}</b>. In past years Airbnbs in {city} were already busy in that period, so the festival does not add many extra stays in the data; it may push prices up, but daily prices are not in the data.")
+        if nd["busy"].any():
+            notes.append("Busy weeks are the weeks in which the most guests stayed in your city over the last three years. In those weeks the booking chance is higher, and that is already included in the amount.")
+        if res["years_ahead"] > 0.05:
+            notes.append(f"Prices rise about {res['growth'] * 100:.0f}% a year, so that is included too.")
+        st.markdown(f"### Your trip, night by night {info('Darker nights are expected to earn more: weekends and busy weeks get booked more often. Hover a night to see the price and the booking chance.')}",
+                    unsafe_allow_html=True)
+        st.markdown(calendar_html(nd), unsafe_allow_html=True)
+        legend = ['<span><span class="sw" style="background:rgba(31,78,95,.25)"></span><span class="sw" style="background:rgba(31,78,95,1)"></span> less → more income</span>']
+        if nd["busy"].any():
+            legend.append('<span><i class="dot"></i> busy week</span>')
+        if any(isinstance(e, str) for e in nd["event"]):
+            legend.append(f'<span><span class="sw" style="box-shadow:inset 0 0 0 2px {CLAY}"></span> {", ".join(sorted({e for e in nd["event"] if isinstance(e, str)}))}</span>')
+        st.markdown('<div class="legend">' + "".join(legend) + "</div>", unsafe_allow_html=True)
+        if notes:
+            st.markdown("".join(f'<div class="small" style="margin-bottom:6px">{t}</div>' for t in notes), unsafe_allow_html=True)
 
         pt = core.place_type(apt, res["price_now"])
         n_city = pt["by_city"][city]
@@ -261,31 +296,27 @@ with tab_calc:
 <div class="type"><div class="tname">{pt['name']}</div>
 <div>Your place belongs to this group, together with <b>{n_city:,}</b> other listings in {city}. A typical one has {pt['median_bedrooms']:.0f} bedroom{'s' if pt['median_bedrooms'] != 1 else ''},
 sleeps {pt['median_guests']:.0f}, asks <b>{eur(pt['median_price'])}</b> a night and is booked about <b>{pt['median_occ'] * 100:.0f}%</b> of the year.</div></div>""", unsafe_allow_html=True)
-
-        st.markdown(f"### Try a change {info('Click a change to add it to your place. We run both models again and the amount above updates. The euros show the extra income during your trip.')}",
-                    unsafe_allow_html=True)
-        if tips:
-            st.pills("Try a change", list(tip_labels), selection_mode="multi", key="tips", label_visibility="collapsed")
-        else:
-            st.markdown('<div class="small">We couldn\'t find a quick change that adds income for these dates.</div>', unsafe_allow_html=True)
         st.write("")
 
         with st.expander("Why this price?"):
             base, parts = core.explain_price(apt)
-            parts = dict(sorted(parts.items(), key=lambda kv: -abs(kv[1])))
-            season_adj = res["avg_price"] - res["price_now"]
-            names = ["Typical listing"] + list(parts) + ["Season & price growth", "Your night"]
+            small = sum(v for v in parts.values() if abs(v) < 2)
+            parts = {k: v for k, v in sorted(parts.items(), key=lambda kv: -abs(kv[1])) if abs(v) >= 2}
+            if abs(small) >= 0.5:
+                parts["Other features"] = small
+            season_adj = res["avg_price"] - res["price_now"] + (0 if abs(small) >= 0.5 else small)
+            names = ["Typical<br>listing"] + [k.replace(" ", "<br>", 1) for k in parts] + ["Season &<br>growth", "Your<br>night"]
             vals = [base] + list(parts.values()) + [season_adj, 0]
-            fig = go.Figure(go.Waterfall(orientation="h", y=names, x=vals, measure=["absolute"] + ["relative"] * (len(parts) + 1) + ["total"],
+            fig = go.Figure(go.Waterfall(orientation="v", x=names, y=vals, measure=["absolute"] + ["relative"] * (len(parts) + 1) + ["total"],
                                          increasing=dict(marker_color=SEA), decreasing=dict(marker_color="#E3A06A"), totals=dict(marker_color=INK),
-                                         connector=dict(line=dict(color=LINE)), text=[eur(base)] + [("+" if v >= 0 else "−") + eur(abs(v)) for v in vals[1:-1]] + [eur(res["avg_price"])],
+                                         connector=dict(line=dict(color=LINE)),
+                                         text=[eur(base)] + [("+" if v >= 0 else "−") + eur(abs(v)) for v in vals[1:-1]] + [eur(res["avg_price"])],
                                          textposition="outside", hoverinfo="skip"))
             cum = np.cumsum(vals[:-1])
-            lo, hi = min(cum.min(), base) * 0.8, max(cum.max(), base) * 1.12
-            fig.update_yaxes(autorange="reversed")
-            fig.update_xaxes(tickprefix="€", range=[lo, hi])
+            fig.update_yaxes(tickprefix="€", range=[min(cum.min(), base) * 0.8, max(cum.max(), base) * 1.1])
+            fig.update_xaxes(tickfont=dict(size=12), tickangle=0)
             fig.update_traces(cliponaxis=False)
-            st.markdown(f'<div class="small">How each feature moves your price away from a typical listing. {info("These are SHAP values from the price model. They always add up exactly to the prediction.")}</div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="small">Start from a typical listing and follow the steps: each bar shows how one feature pushes your price up (blue) or down (orange). {info("These are SHAP values from the price model. They always add up exactly to the prediction.")}</div>', unsafe_allow_html=True)
             st.plotly_chart(style(fig, 420), width="stretch", config={"displayModeBar": False})
 
         with st.expander(f"Compare neighborhoods in {city}"):
@@ -294,14 +325,21 @@ sleeps {pt['median_guests']:.0f}, asks <b>{eur(pt['median_price'])}</b> a night 
             lats = [HOODS[city][n]["lat"] for n in hd.neighborhood]
             lons = [HOODS[city][n]["lon"] for n in hd.neighborhood]
             fig = px.choropleth_map(hd, geojson=geo, locations="neighborhood", featureidkey="properties.neighbourhood", color="income",
-                                    color_continuous_scale=["#E9DED0", "#8FB0B9", SEA], hover_name="neighborhood", map_style="white-bg",
-                                    center=dict(lat=float(np.median(lats)), lon=float(np.median(lons))), zoom={"Antwerp": 10.3, "Ghent": 10.4, "Brussels": 10.6}[city],
-                                    opacity=0.9, hover_data={"income": ":,.0f", "price": ":,.0f", "listings": True, "neighborhood": False},
+                                    color_continuous_scale=["#E9DED0", "#8FB0B9", SEA], hover_name="neighborhood", map_style="carto-positron",
+                                    center=dict(lat=float(np.median(lats)), lon=float(np.median(lons))), zoom={"Antwerp": 10.8, "Ghent": 10.9, "Brussels": 11.0}[city],
+                                    opacity=0.55, hover_data={"income": ":,.0f", "price": ":,.0f", "listings": True, "neighborhood": False},
                                     labels={"income": "Earnings (€)", "price": "Price / night (€)", "listings": "Listings"})
-            fig.update_traces(marker_line_color=PAPER, marker_line_width=1)
+            fig.update_traces(marker_line_color="#FFFFFF", marker_line_width=1.2)
+            big = hd.sort_values("listings", ascending=False).head(12)
+            fig.add_trace(go.Scattermap(lat=[HOODS[city][n]["lat"] for n in big.neighborhood], lon=[HOODS[city][n]["lon"] for n in big.neighborhood],
+                                        mode="text", text=list(big.neighborhood), textfont=dict(size=12, color=INK), hoverinfo="skip", showlegend=False))
+            pin_lat = apt.get("lat") or HOODS[city][apt["neighborhood"]]["lat"]
+            pin_lon = apt.get("lon") or HOODS[city][apt["neighborhood"]]["lon"]
+            fig.add_trace(go.Scattermap(lat=[pin_lat], lon=[pin_lon], mode="markers+text", marker=dict(size=16, color=CLAY),
+                                        text=["Your place"], textposition="top right", textfont=dict(size=13, color=CLAY), hoverinfo="skip", showlegend=False))
             fig.update_layout(coloraxis_colorbar=dict(title="", tickprefix="€"))
-            fig = style(fig, 460)
-            st.markdown(f'<div class="small">The same place and dates in every neighborhood. Darker means more income. {info("Each neighborhood uses the typical location of its listings. Areas with few listings are less certain.")}</div>', unsafe_allow_html=True)
+            fig = style(fig, 500)
+            st.markdown(f'<div class="small">The same place and dates in every neighborhood. Darker means more income; the orange dot is your place. {info("Each neighborhood uses the typical location of its listings. Areas with few listings are less certain.")}</div>', unsafe_allow_html=True)
             st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
             best = hd.sort_values("income", ascending=False).head(3)
             st.markdown("Highest: " + ", ".join(f"**{r.neighborhood}** ({eur(r.income)})" for r in best.itertuples()))
@@ -313,9 +351,10 @@ with tab_model:
     pm, bm, se = META["price"], META["booking"], META["season"]
     st.markdown('<div class="hero">How it <em>works</em></div>', unsafe_allow_html=True)
     st.markdown('<div class="lead">Two machine learning models do the work. One predicts what a night costs, the other how likely it is to be booked.</div>', unsafe_allow_html=True)
-    st.markdown(f"""<div class="formula"><div class="box"><b>Price model</b><br>€ per night</div><div class="op">×</div>
-<div class="box"><b>Booking model</b><br>chance a night is booked</div><div class="op">×</div><div class="box"><b>Your nights</b><br>season, weekday, growth</div>
-<div class="op">=</div><div class="box" style="background:{SEA};color:{SAND};border-color:{SEA}"><b>Expected earnings</b></div></div>""", unsafe_allow_html=True)
+    st.markdown(f"""<div class="formula"><div style="font-size:17px">For every night of your trip:</div><div class="box"><b>Price model</b><br>€ per night</div><div class="op">×</div>
+<div class="box"><b>Booking model</b><br>chance the night is booked</div><div class="op">→</div><div style="font-size:17px">add up all nights</div>
+<div class="op">=</div><div class="box" style="background:{SEA};color:{SAND};border-color:{SEA}"><b>Expected earnings</b></div></div>
+<div class="small">Both predictions are adjusted for each night: the week of the year and the day of the week (for the booking chance), and the season and yearly price growth (for the price).</div>""", unsafe_allow_html=True)
 
     st.header("1. Split the data")
     sp = pm["split"]
@@ -371,15 +410,15 @@ with tab_model:
 ({bw['Random forest']['mean']:.3f}) are close; LightGBM is slightly better on average, so we keep it.</div>""", unsafe_allow_html=True)
 
     st.header("3. Watch it learn")
-    st.markdown("Gradient boosting adds one small tree at a time, and every tree corrects the errors of the ones before. Press ▶ to see the price model's predictions for 120 test apartments move toward their real price.")
+    st.markdown(f"Gradient boosting adds one small tree at a time, and every tree corrects the errors of the ones before. Press ▶ to see the price model's predictions for all {len(pm['convergence']['actual'])} test apartments move toward their real price.")
     conv = pm["convergence"]
     lim = [0, max(max(conv["actual"]), 600)]
     frames = []
     for f in conv["frames"]:
-        frames.append(go.Frame(data=[go.Scatter(x=conv["actual"], y=f["pred"], mode="markers", marker=dict(color=SEA, size=9, opacity=0.7))],
+        frames.append(go.Frame(data=[go.Scatter(x=conv["actual"], y=f["pred"], mode="markers", marker=dict(color=SEA, size=6, opacity=0.5))],
                                name=str(f["trees"]), layout=go.Layout(title_text=f"{f['trees']} tree{'s' if f['trees'] > 1 else ''} · average error €{f['mae']:.0f}")))
     f0 = conv["frames"][0]
-    fig = go.Figure(data=[go.Scatter(x=conv["actual"], y=f0["pred"], mode="markers", marker=dict(color=SEA, size=9, opacity=0.7)),
+    fig = go.Figure(data=[go.Scatter(x=conv["actual"], y=f0["pred"], mode="markers", marker=dict(color=SEA, size=6, opacity=0.5)),
                           go.Scatter(x=lim, y=lim, mode="lines", line=dict(color=CLAY, dash="dash"), hoverinfo="skip")], frames=frames)
     fig.update_layout(title_text=f"{f0['trees']} tree · average error €{f0['mae']:.0f}", title_font=dict(family="DM Serif Display", size=22),
                       updatemenus=[dict(type="buttons", x=1, y=1.16, xanchor="right", bgcolor=CLAY, font=dict(color=PAPER, size=15), showactive=False,
@@ -426,21 +465,25 @@ with tab_model:
     c1.plotly_chart(style(fig, 330), width="stretch", config={"displayModeBar": False})
     c2.markdown("""Test apartments grouped by their predicted booking chance. If the model says 40%, those apartments were indeed booked about 40% of the year: the dots follow the dashed line.
 
-**What we tried first.** We first trained the booking model on Airbnb's calendar, where "unavailable" seemed to mean "booked". It scored well (AUC 0.81) but barely matched how often apartments were really booked (correlation 0.21), because hosts also block dates for themselves. So we switched to real occupancy, estimated from reviews.""")
+**How we made it realistic.** Airbnb's calendar marks nights as "unavailable", which looks like "booked". A model trained on that scored well (AUC 0.81), but it hardly matched how often places were really booked (correlation 0.21): hosts also block dates for themselves. So the booking model learns from real stays instead, estimated from guest reviews.""")
 
     st.header("6. Seasons and rising prices")
-    months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
     fig = go.Figure()
+    wk_dates = [date(2027, 1, 4) + timedelta(days=7 * w) for w in range(52)]
     for c, col in zip(["Ghent", "Antwerp", "Brussels"], [CLAY, SEA, "#C98A4B"]):
-        fig.add_trace(go.Scatter(x=months, y=[se[c]["demand_month"][str(m)] for m in range(1, 13)], name=c, line=dict(color=col, width=3)))
+        fig.add_trace(go.Scatter(x=wk_dates, y=[se[c]["demand_week"][str(w)] for w in range(52)], name=c, line=dict(color=col, width=3),
+                                 hovertemplate=c + ", week of %{x|%d %b}: %{y:.2f}<extra></extra>"))
     fig.add_hline(y=1, line_color=LINE)
-    fig.update_yaxes(title="demand (1 = average month)")
+    fig.update_xaxes(tickformat="%b", dtick="M1")
+    fig.update_yaxes(title="demand (1 = average week)")
     fig = style(fig, 320)
     fig.update_layout(showlegend=True, legend=dict(orientation="h", y=1.12))
     c1, c2 = st.columns([1.2, 1])
     with c1:
-        st.subheader("Busy and quiet months", help="Number of guest reviews per month over the last three years. Guests review after their stay, so this follows real bookings.")
+        st.subheader("Busy and quiet weeks", help="Number of guest stays per week over the last three years, from review dates (guests review a few days after they leave). This follows real bookings.")
         st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
+        ev = se["Ghent"]["event_check"]["stays_vs_rest_of_summer"]
+        st.markdown(f'<div class="small">Ghent and Antwerp peak in July and August; Brussels, a business city, stays much flatter. During the Gentse Feesten, Ghent had about as many Airbnb stays as in the rest of the summer ({ev[0]:.2f}× in 2025, {ev[1]:.2f}× in 2026): the city is already full. The calendar in the app still marks the festival.</div>', unsafe_allow_html=True)
     with c2:
         st.subheader("Prices rise over time", help="Same listings, compared between the March and September 2026 snapshots, then converted to a yearly rate.")
         rows = [{"City": c, "Growth per year": f"{se[c]['annual_growth'] * 100:.1f}%", "Based on": se[c]["growth_basis"]} for c in ["Antwerp", "Ghent", "Brussels"]]
@@ -480,25 +523,24 @@ listings by size, price, comfort and location, without any labels. That is unsup
     st.dataframe(prof, hide_index=True, width="stretch")
     st.markdown('<div class="small">Medians per group. Location turned out not to separate the groups much: size and type of building do.</div>', unsafe_allow_html=True)
 
-    st.header("8. How sure are we?")
+    st.header("8. How precise is the estimate?")
     unc = json.load(open(core.M / "bootstrap" / "info.json"))
     c1, c2 = st.columns(2)
     with c1:
-        st.subheader("The estimate", help="Bootstrap: we retrained both models 15 times, each on a resampled version of the training data, and looked at how much the prediction moves.")
-        st.markdown(f"""The calculator shows a range below the amount. It comes from retraining both models {unc['n']} times on resampled data.
-For a typical test apartment, 8 out of 10 versions land within a band about **{unc['median_relative_width'] * 100:.0f}%** wide.
-That is how precise our estimate is for *an average place like yours*.""")
+        st.subheader("For a typical place like yours", help="Bootstrap: we retrained both models 15 times, each on a resampled version of the training data, and looked at how much the prediction moves.")
+        st.markdown(f"""The range below the amount comes from retraining both models {unc['n']} times on resampled data.
+For a typical place, 8 out of 10 versions land within about **±{unc['median_relative_width'] * 50:.0f}%** of the estimate.
+So the estimate is solid for an average host with a place like yours.""")
     with c2:
-        st.subheader("Individual hosts", help="Real earnings (asking price × estimated occupancy) of test apartments, divided by what the models predicted for them.")
-        st.markdown(f"""Real hosts differ much more. For 8 out of 10 test apartments, real earnings were between
-**{unc['host_spread_80'][0]:.1f}×** and **{unc['host_spread_80'][1]:.1f}×** the prediction. Photos, reviews and how quickly a host replies matter a lot,
-and none of that is in the data. So treat the amount as what a typical host would earn.""")
+        st.subheader("Your own result depends on you", help="Real earnings (asking price × estimated occupancy) of test apartments, divided by what the models predicted for them.")
+        st.markdown(f"""Individual hosts with similar places earn quite different amounts: for 8 out of 10 test apartments, between
+**{unc['host_spread_80'][0]:.1f}×** and **{unc['host_spread_80'][1]:.1f}×** the estimate. Great photos, good reviews and quick replies make the difference,
+and the quick wins in the calculator are a first step.""")
     occ = unc["mean_occupancy"]
-    st.markdown(f"""**Not every guest leaves a review.** Occupancy is estimated from reviews, assuming roughly half of the guests write one.
-Our average occupancy is {occ['Antwerp'] * 100:.0f}% in Antwerp, {occ['Ghent'] * 100:.0f}% in Ghent and {occ['Brussels'] * 100:.0f}% in Brussels.
-AirROI, a commercial data provider that tracks calendars daily, reports about 41% for Antwerp and 50% for Brussels.
-Our booking chances are therefore probably on the cautious side, but they rank the cities the same way.
-Validation can only check how well the model predicts this estimate; real booking records are not public.""")
+    st.markdown(f"""**A cautious estimate.** Occupancy is estimated from reviews, assuming roughly half of the guests write one; not every guest does.
+Our average occupancy is {occ['Antwerp'] * 100:.0f}% in Antwerp, {occ['Ghent'] * 100:.0f}% in Ghent and {occ['Brussels'] * 100:.0f}% in Brussels,
+while AirROI, a commercial data provider that tracks calendars daily, reports about 41% for Antwerp and 50% for Brussels.
+So real earnings may well be higher than our estimate, and both sources rank the cities the same way.""")
 
     st.header("Good to know")
     st.markdown("""- Airbnb shows **asking prices**, not what guests paid, and the earnings leave out Airbnb's fees and cleaning costs.
@@ -523,7 +565,7 @@ with tab_data:
                            **{cty: [pr[cty]["raw"], pr[cty]["entire"], pr[cty]["active"], pr[cty]["final"]] for cty in pr}})
     funnel["Total"] = funnel[["Antwerp", "Ghent", "Brussels"]].sum(axis=1)
     st.dataframe(funnel, hide_index=True, width="stretch")
-    st.markdown("""- **Only entire homes**: the app is about renting out your own place while you're away, so private and shared rooms are left out.
+    st.markdown("""- **Only entire homes**: the app is about renting out your whole place while you're away. A private room in a home where the host stays is a different market, with different prices and guests, so including those rooms would make the predictions worse.
 - **Only active listings**: at least one review in the last 12 months and not blocked all year.
 - **Extreme prices removed**: the cheapest and most expensive 1% per city, which are mostly errors or luxury outliers.
 - **Amenities**: Airbnb's free-text list (100+ items) was turned into 28 yes/no columns, like *dishwasher* or *balcony*.
@@ -546,7 +588,7 @@ with tab_data:
 - **Size:** bedrooms, bathrooms, beds, guests, property type
 - **Offer:** 28 amenities, minimum stay
 - **Reputation:** guest rating
-- **Time:** month and weekday (for the booking chance), season and yearly growth (for the price)""")
+- **Time:** week of the year and weekday (for the booking chance), season and yearly growth (for the price)""")
 
     st.header("Zones within each city")
     st.markdown('<div class="small">K-means on the coordinates alone splits each city into zones where listings cluster together. Big official neighborhoods, like Ghent\'s Binnenstad, turn out to hold several zones. The model itself uses each listing\'s exact coordinates, so it learns these differences directly.</div>', unsafe_allow_html=True)
