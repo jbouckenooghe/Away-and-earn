@@ -1,0 +1,64 @@
+{
+  "cities": {
+    "Antwerp": {
+      "raw": 2463,
+      "entire": 2062,
+      "active": 1369,
+      "final": 1341,
+      "price_cut": [
+        56.05,
+        745.84
+      ]
+    },
+    "Ghent": {
+      "raw": 1367,
+      "entire": 966,
+      "active": 717,
+      "final": 701,
+      "price_cut": [
+        63.09,
+        581.44
+      ]
+    },
+    "Brussels": {
+      "raw": 4850,
+      "entire": 3509,
+      "active": 2424,
+      "final": 2374,
+      "price_cut": [
+        47.88,
+        654.65
+      ]
+    }
+  },
+  "amenities": {
+    "Wifi": "am_wifi",
+    "Kitchen": "am_kitchen",
+    "Dishwasher": "am_dishwasher",
+    "Washing machine": "am_washing_machine",
+    "Dryer": "am_dryer",
+    "Air conditioning": "am_air_conditioning",
+    "Heating": "am_heating",
+    "TV": "am_tv",
+    "Coffee machine": "am_coffee_machine",
+    "Workspace": "am_workspace",
+    "Self check-in": "am_self_check_in",
+    "Elevator": "am_elevator",
+    "Balcony or terrace": "am_balcony_or_terrace",
+    "Garden": "am_garden",
+    "Free parking": "am_free_parking",
+    "Paid parking": "am_paid_parking",
+    "Pets allowed": "am_pets_allowed",
+    "Crib": "am_crib",
+    "Bathtub": "am_bathtub",
+    "Long stays allowed": "am_long_stays_allowed",
+    "Luggage drop-off": "am_luggage_drop_off",
+    "EV charger": "am_ev_charger",
+    "BBQ grill": "am_bbq_grill",
+    "Fireplace": "am_fireplace",
+    "View": "am_view",
+    "Bikes": "am_bikes",
+    "Sauna or hot tub": "am_sauna_or_hot_tub",
+    "Outdoor dining area": "am_outdoor_dining_area"
+  }
+}

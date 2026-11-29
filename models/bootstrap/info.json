@@ -1,0 +1,17 @@
+{
+ "n": 15,
+ "median_relative_width": 0.4027140245793748,
+ "host_spread_80": [
+  0.21,
+  1.76
+ ],
+ "host_spread_50": [
+  0.47,
+  1.34
+ ],
+ "mean_occupancy": {
+  "Antwerp": 0.306,
+  "Brussels": 0.387,
+  "Ghent": 0.37
+ }
+}

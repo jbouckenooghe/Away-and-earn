@@ -1,0 +1,133 @@
+{
+ "n_by_city": {
+  "Brussels": 2374,
+  "Antwerp": 1341,
+  "Ghent": 701
+ },
+ "price_quantiles": {
+  "Antwerp": [
+   87.0,
+   107.0,
+   139.0,
+   184.0,
+   270.0
+  ],
+  "Ghent": [
+   105.0,
+   128.0,
+   160.0,
+   213.0,
+   300.0
+  ],
+  "Brussels": [
+   90.0,
+   110.0,
+   141.0,
+   188.0,
+   257.0
+  ]
+ },
+ "price_hist": {
+  "Antwerp": [
+   0,
+   0,
+   61,
+   193,
+   269,
+   246,
+   198,
+   99,
+   53,
+   63,
+   26,
+   27,
+   28,
+   14,
+   14,
+   5,
+   10,
+   2,
+   5,
+   28
+  ],
+  "Ghent": [
+   0,
+   0,
+   11,
+   48,
+   92,
+   138,
+   115,
+   76,
+   69,
+   35,
+   27,
+   20,
+   16,
+   11,
+   7,
+   7,
+   8,
+   5,
+   5,
+   11
+  ],
+  "Brussels": [
+   0,
+   4,
+   111,
+   270,
+   504,
+   473,
+   311,
+   189,
+   130,
+   120,
+   64,
+   39,
+   39,
+   19,
+   24,
+   13,
+   8,
+   11,
+   8,
+   37
+  ]
+ },
+ "occ_median": {
+  "Antwerp": 0.23013698630136986,
+  "Ghent": 0.3287671232876712,
+  "Brussels": 0.3780821917808219
+ },
+ "amen_share": {
+  "am_wifi": 0.941,
+  "am_kitchen": 0.931,
+  "am_dishwasher": 0.489,
+  "am_washing_machine": 0.505,
+  "am_dryer": 0.262,
+  "am_air_conditioning": 0.158,
+  "am_heating": 0.925,
+  "am_tv": 0.777,
+  "am_coffee_machine": 0.785,
+  "am_workspace": 0.569,
+  "am_self_check_in": 0.587,
+  "am_elevator": 0.209,
+  "am_balcony_or_terrace": 0.311,
+  "am_garden": 0.122,
+  "am_free_parking": 0.143,
+  "am_paid_parking": 0.506,
+  "am_pets_allowed": 0.159,
+  "am_crib": 0.303,
+  "am_bathtub": 0.233,
+  "am_long_stays_allowed": 0.535,
+  "am_luggage_drop_off": 0.27,
+  "am_ev_charger": 0.034,
+  "am_bbq_grill": 0.045,
+  "am_fireplace": 0.044,
+  "am_view": 0.112,
+  "am_bikes": 0.019,
+  "am_sauna_or_hot_tub": 0.019,
+  "am_outdoor_dining_area": 0.212
+ }
+}
