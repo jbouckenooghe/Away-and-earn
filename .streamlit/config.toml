@@ -1,0 +1,12 @@
+[theme]
+base = "light"
+primaryColor = "#1F4E5F"
+backgroundColor = "#F4EEE6"
+secondaryBackgroundColor = "#EDE4D8"
+textColor = "#2A211C"
+font = "DM Sans:https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap"
+headingFont = "DM Serif Display:https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&display=swap"
+baseRadius = "8px"
+
+[server]
+headless = true
