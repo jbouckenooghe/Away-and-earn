@@ -115,7 +115,7 @@ curve = {"iters": list(range(1, n_rounds + 1, step)),
          "train": [round(ev["train"]["l1"][i - 1], 2) for i in range(1, n_rounds + 1, step)],
          "val": [round(ev["val"]["l1"][i - 1], 2) for i in range(1, n_rounds + 1, step)],
          "best_iteration": int(bi)}
-sample = test.sample(120, random_state=SEED)
+sample = test  # all test apartments
 frames = [i for i in [1, 5, 10, 20, 40, 70, 100, 150, 200, 300, 400, 600, 800, 1000, 1300, 1600, 2000] if i <= bi] + [bi]
 conv = {"actual": sample["price"].round(0).tolist(), "frames": [
     {"trees": int(k), "pred": np.round(gbm.predict(sample[FEATS], num_iteration=k), 0).tolist(),

@@ -21,6 +21,25 @@ for city, f in FILES.items():
     rv = rv[(rv.date >= "2023-09-01") & (rv.date < "2026-09-01")]
     by_m = rv.groupby(rv.date.dt.month).size()
     demand = (by_m / by_m.mean()).round(3)
+    # weekly demand: guests review a few days after they leave, so shift back ~4 days to the stay
+    stay = (rv.date - pd.Timedelta(days=4)).dt.normalize()
+    daily = stay.value_counts().sort_index()
+    daily = daily.reindex(pd.date_range(daily.index.min(), daily.index.max()), fill_value=0)
+    wk = np.minimum((daily.index.dayofyear - 1) // 7, 51)
+    w = daily.groupby(wk).mean()
+    w = w / w.mean()
+    w_s = 0.25 * np.roll(w.values, 1) + 0.5 * w.values + 0.25 * np.roll(w.values, -1)  # light smoothing
+    week = {int(i): round(float(v), 3) for i, v in enumerate(w_s)}
+    busy = [int(i) for i, v in enumerate(w_s) if v >= 1.3]
+    event_check = None
+    if city == "Ghent":  # does the Gentse Feesten week bring extra stays? (2025: 18-27 Jul, 2026: 17-26 Jul)
+        ratios = []
+        for a, b in [("2025-07-18", "2025-07-27"), ("2026-07-17", "2026-07-26")]:
+            y = a[:4]
+            summer = daily[f"{y}-07-01":f"{y}-08-15"]
+            ev = daily[a:b]
+            ratios.append(float(ev.mean() / summer.drop(ev.index).mean()))
+        event_check = {"event": "Gentse Feesten", "stays_vs_rest_of_summer": [round(r, 2) for r in ratios]}
 
     cal = pd.read_csv(RAW / f"{f}_calendar.csv.gz", usecols=["date", "available"], parse_dates=["date"])
     cal = cal[cal.date < cal.date.min() + pd.Timedelta(days=90)]
@@ -34,7 +53,8 @@ for city, f in FILES.items():
     summer = round(1 / (1 + jun_sep["mean_change"]), 3) if jun_sep else 1.0
     spring = round(1 / (1 + mar_sep["mean_change"]), 3) if mar_sep else 1.0
     price_season = {m: (spring if m in (3, 4, 5) else summer if m in (6, 7, 8) else 1.0) for m in range(1, 13)}
-    out[city] = {"demand_month": {int(k): float(v) for k, v in demand.items()},
+    out[city] = {"demand_month": {int(k): float(v) for k, v in demand.items()}, "demand_week": week, "busy_weeks": busy,
+                 "event_check": event_check,
                  "weekday_odds": {int(k): float(v) for k, v in weekday.items()},
                  "price_season": price_season,
                  "reviews_used": int(len(rv))}
@@ -47,6 +67,8 @@ g["Brussels"] = round((g["Antwerp"] + g["Ghent"]) / 2, 4)
 for c in out:
     out[c]["annual_growth"] = g[c]
     out[c]["growth_basis"] = "Mar → Sep 2026" if c != "Brussels" else "avg. of Antwerp & Ghent"
-json.dump(out, open(MODELS / "seasonality.json", "w"), indent=2)
+# Known events, only with officially announced dates (visit.gent.be: Gentse Feesten 16-25 July 2027)
+EVENTS = [{"city": "Ghent", "name": "Gentse Feesten", "start": "2027-07-16", "end": "2027-07-25"}]
+json.dump({"cities": out, "events": EVENTS}, open(MODELS / "seasonality.json", "w"), indent=2)
 for c, v in out.items():
     print(c, "growth", v["annual_growth"], "demand", v["demand_month"], "weekday", v["weekday_odds"], "summer price", v["price_season"][7], "spring", v["price_season"][4])
