@@ -20,21 +20,21 @@ st.markdown(f"""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap');
 .stApp {{ background: {SAND}; font-family: 'DM Sans', sans-serif; color: {INK}; }}
-.block-container {{ max-width: 1440px; padding-top: 1.6rem; }}
+.block-container {{ max-width: 1600px; padding-top: 1.6rem; }}
 h1, h2, h3, h4 {{ font-family: 'DM Serif Display', serif !important; font-weight: 400 !important; color: {INK}; letter-spacing: 0; }}
 p, li, label, .stMarkdown {{ font-size: 16px; }}
 [data-testid="stWidgetLabel"] p {{ font-size: 16px !important; color: {MUTED}; }}
 [data-testid="stCheckbox"] p {{ font-size: 16px !important; color: {INK}; }}
 [data-testid="stExpander"] summary p {{ font-size: 16px; font-weight: 500; }}
-.hero {{ font-family: 'DM Serif Display', serif; font-size: 52px; line-height: 1.07; margin: 0.2rem 0 0.4rem; }}
+.hero {{ font-family: 'DM Serif Display', serif; font-size: 40px; line-height: 1.07; margin: 0.2rem 0 0.4rem; }}
 .hero em {{ color: {CLAY}; }}
-.lead {{ font-size: 18px; color: {MUTED}; margin-bottom: 1.6rem; }}
-.brand {{ font-family: 'DM Serif Display', serif; font-size: 30px; }}
+.lead {{ font-size: 17px; color: {MUTED}; margin-bottom: 1.2rem; }}
+.brand {{ font-family: 'DM Serif Display', serif; font-size: 54px; line-height: 1.1; margin-bottom: 6px; }}
 .brand em {{ color: {CLAY}; }}
-.card {{ background: {SEA}; color: {SAND}; border-radius: 12px; padding: 30px 32px; }}
-.card .big {{ font-family: 'DM Serif Display', serif; font-size: 78px; line-height: 1; margin: 8px 0 10px; }}
-.card .row {{ display: flex; flex-wrap: wrap; gap: 36px; margin-top: 22px; }}
-.card .num {{ font-family: 'DM Serif Display', serif; font-size: 30px; }}
+.card {{ background: {SEA}; color: {SAND}; border-radius: 14px; padding: 20px 26px 22px; }}
+.card .big {{ font-family: 'DM Serif Display', serif; font-size: 60px; line-height: 1; margin: 4px 0 6px; }}
+.card .row {{ display: flex; flex-wrap: wrap; gap: 36px; margin-top: 14px; }}
+.card .num {{ font-family: 'DM Serif Display', serif; font-size: 26px; }}
 .card .note {{ margin-top: 18px; opacity: .9; font-size: 15px; }}
 .bar {{ height: 8px; background: rgba(244,238,230,.25); border-radius: 4px; margin-top: 14px; }}
 .bar > div {{ height: 8px; background: #E3A06A; border-radius: 4px; }}
@@ -46,43 +46,51 @@ p, li, label, .stMarkdown {{ font-size: 16px; }}
   width: 260px; background: {INK}; color: {PAPER}; font-family: 'DM Sans', sans-serif; font-size: 14px; line-height: 1.45;
   padding: 10px 12px; border-radius: 8px; transition: opacity .15s; font-weight: 400; text-align: left; }}
 .info:hover .bubble, .info:focus .bubble {{ visibility: visible; opacity: 1; }}
-.split {{ display: flex; height: 62px; border-radius: 8px; overflow: hidden; font-weight: 700; margin: 10px 0 14px; }}
+.split {{ display: flex; height: 56px; border-radius: 10px; overflow: hidden; font-weight: 700; margin: 10px 0 14px; }}
 .split div {{ display: flex; align-items: center; justify-content: center; font-size: 15px; }}
 .formula {{ display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin: 14px 0 6px; font-size: 17px; }}
-.formula .box {{ background: {PAPER}; border: 1px solid {LINE}; border-radius: 10px; padding: 14px 18px; }}
-.formula .op {{ font-family: 'DM Serif Display', serif; font-size: 30px; color: {CLAY}; }}
+.formula .box {{ padding: 4px 2px; line-height: 1.35; }}
+.formula .box.model {{ background: {PAPER}; border: 1px solid {LINE}; border-radius: 12px; padding: 12px 18px; }}
+.formula .box .sub {{ display: block; font-size: 14px; color: {MUTED}; }}
+.splitlab {{ display: flex; gap: 0; font-size: 14px; line-height: 1.45; margin-bottom: 8px; }}
+.splitlab > div {{ min-width: 0; }}
+.splitlab > div > div {{ padding-right: 12px; }}
+.formula .op {{ font-family: 'DM Serif Display', serif; font-size: 26px; color: {CLAY}; padding: 0 4px; }}
 .small {{ color: {MUTED}; font-size: 15px; }}
-div[data-testid="stExpander"] details {{ background: {PAPER}; border-color: {LINE}; border-radius: 10px; }}
-button[data-baseweb="tab"] p {{ font-size: 17px; }}
+div[data-testid="stExpander"] details {{ background: {PAPER}; border-color: {LINE}; border-radius: 12px; }}
+[data-testid="stTab"], [data-testid="stTab"] p {{ font-size: 21px !important; font-weight: 400 !important; }}
+[data-testid="stTab"] {{ padding: 8px 0 !important; margin-right: 48px !important; }}
+[data-testid="stTab"]:first-child {{ padding-left: 0 !important; }}
+
 header[data-testid="stHeader"], [data-testid="stToolbar"], footer {{ display: none !important; }}
-.hero .u {{ background: linear-gradient(transparent 82%, rgba(227,160,106,.45) 82%); font-style: italic; color: {CLAY}; }}
-.found {{ background: #E5ECEC; color: {SEA}; border-radius: 8px; padding: 8px 12px; font-size: 15px; margin: -6px 0 8px; }}
+.hero .u {{ font-style: italic; color: {CLAY}; }}
+.found {{ background: #E5ECEC; color: {SEA}; border-radius: 10px; padding: 8px 12px; font-size: 15px; margin: -6px 0 8px; }}
 .type {{ background: {PAPER}; border: 1px solid {LINE}; border-radius: 12px; padding: 18px 20px; font-size: 16px; line-height: 1.55; margin-bottom: 8px; }}
 .type .tname {{ font-family: 'DM Serif Display', serif; font-size: 26px; color: {CLAY}; margin-bottom: 4px; }}
-.card.withphoto {{ border-radius: 0 0 12px 12px; }}
-.photo {{ height: 240px; border-radius: 12px 12px 0 0; background-size: cover; background-position: center; position: relative; margin-bottom: -12px; }}
+.card.withphoto {{ border-radius: 0 0 14px 14px; }}
+.photo {{ height: 175px; border-radius: 14px 14px 0 0; background-size: cover; background-position: center; position: relative; margin-bottom: -12px; }}
 .photo span {{ position: absolute; left: 18px; bottom: 24px; color: #fff; font-family: 'DM Serif Display', serif; font-size: 24px; text-shadow: 0 1px 8px rgba(0,0,0,.45); }}
 .credit {{ font-size: 12px; color: {MUTED}; text-align: right; margin: 14px 0 -6px; position: relative; top: -2px; }}
 [data-testid="stHeaderActionElements"] {{ display: none !important; }}
 .card .kicker {{ font-size: 17px; opacity: .92; }}
 .card .range {{ font-size: 16px; opacity: .9; margin-top: -2px; }}
-.chg {{ display: inline-block; margin: 14px 0 0; background: #E5ECEC; color: {SEA}; padding: 8px 14px; border-radius: 999px; font-size: 16px; }}
+.chg {{ margin: 14px 0 0; color: {SEA}; font-size: 16px; }}
 .best {{ font-size: 16px; margin: 2px 0 10px; }}
 .legend {{ display: flex; flex-wrap: wrap; gap: 18px; font-size: 14px; color: {MUTED}; margin: 0 0 12px; }}
 .legend .sw {{ display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 2px; }}
 .legend .dot {{ margin: 0 4px 0 0; }}
 .dot {{ display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: {CLAY}; margin-left: 4px; vertical-align: middle; }}
-.card .tangible {{ font-size: 19px; margin-top: 16px; }}
+.card .tangible {{ font-size: 18px; margin-top: 10px; }}
 .cal {{ display: flex; flex-wrap: wrap; gap: 28px; margin: 6px 0 10px; }}
 .month {{ flex: 1 1 300px; max-width: 420px; }}
 .mname {{ font-family: 'DM Serif Display', serif; font-size: 20px; margin-bottom: 8px; }}
 .grid {{ display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }}
 .dow {{ font-size: 13px; color: {MUTED}; text-align: center; padding-bottom: 2px; }}
-.day {{ aspect-ratio: 1 / 1; border-radius: 8px; font-size: 13px; display: flex; flex-direction: column; justify-content: space-between; padding: 5px 6px; box-sizing: border-box; }}
+.day {{ aspect-ratio: 1 / 1; border-radius: 7px; font-size: 13px; display: flex; flex-direction: column; justify-content: space-between; padding: 5px 6px; box-sizing: border-box; }}
 .day.off {{ color: #B9AA99; }}
 .day.on b {{ font-size: 13px; font-weight: 700; text-align: right; }}
 .st-key-tips [data-testid="stButtonGroup"] > div {{ flex-wrap: wrap !important; gap: 8px; }}
-.st-key-tips button {{ font-size: 15px !important; padding: 8px 14px !important; border-radius: 999px !important; min-height: 44px; }}
+.st-key-tips button {{ font-size: 15px !important; padding: 8px 14px !important; border-radius: 4px !important; min-height: 44px; }}
 .st-key-tips button p {{ font-size: 15px !important; }}
 
 </style>""", unsafe_allow_html=True)
@@ -149,19 +157,19 @@ def calendar_html(nd: pd.DataFrame) -> str:
 
 with tab_calc:
     photo = core.D / "photos"
-    st.markdown('<div class="hero">Going away? Let your place <em class="u">earn while you\'re gone.</em></div>', unsafe_allow_html=True)
-    st.markdown('<div class="lead">Tell us when you\'re off and what your place is like. We\'ll estimate what it could bring in on Airbnb, night by night.</div>', unsafe_allow_html=True)
+    st.markdown('<div class="hero">What can your place earn <em class="u">while you\'re away</em>?</div>', unsafe_allow_html=True)
+    st.markdown('<div class="lead">Fill in your travel dates and a few things about your place. You get an estimate based on about 4,400 Airbnb listings in Antwerp, Ghent and Brussels.</div>', unsafe_allow_html=True)
     left, gap, right = st.columns([1, 0.08, 1.35])
 
     with left:
-        st.subheader("When are you off?")
+        st.subheader("When are you away?")
         today = date.today()
         default = (max(today, date(2027, 7, 12)), max(today, date(2027, 7, 12)) + timedelta(days=14))
         dates = st.date_input("Leaving and coming back", value=default, min_value=today, max_value=today + timedelta(days=730), format="DD/MM/YYYY")
         budget = st.number_input("Roughly what will the trip cost? (optional, €)", min_value=0, value=0, step=100,
                                  help="Leave it at 0 if you don't know yet. If you fill it in, we'll show how much of your trip your place pays for.")
 
-        st.subheader("Tell us about your place")
+        st.subheader("Your place")
         city = st.selectbox("City", ["Ghent", "Antwerp", "Brussels"])
         address = st.text_input("Street and number", placeholder={"Ghent": "e.g. Veldstraat 10", "Antwerp": "e.g. Meir 50", "Brussels": "e.g. Rue Neuve 20"}[city],
                                 help="We only use it to find where your place is. It is not stored.")
@@ -188,11 +196,11 @@ with tab_calc:
         c1, c2 = st.columns(2)
         bedrooms = c1.number_input("Bedrooms", 0, 6, 2, help="0 = studio")
         bathrooms = c2.number_input("Bathrooms", 1, 4, 1, help="A room with a shower or a bath.")
-        beds = c1.number_input("Beds", 1, 10, 2)
-        guests = c2.number_input("Max. guests", 1, 12, 4, help="How many people can stay over.")
+        guests = c1.number_input("Max. guests", 1, 12, 4, help="How many people can stay over.")
+        beds = max(1, round(guests / 2))  # not asked: Airbnb counts beds of any size, so we derive it from the guests
         extra_toilet = st.checkbox("Separate extra toilet", help="A toilet outside the bathroom. Airbnb counts it as half a bathroom.")
 
-        st.subheader("What's in it?")
+        st.subheader("What it has")
         chosen = []
         cols = st.columns(2)
         defaults = {"Wifi", "Kitchen", "Washing machine"}
@@ -214,7 +222,7 @@ with tab_calc:
             import base64
             credits = json.load(open(core.D / "photos" / "credits.json")) if (core.D / "photos" / "credits.json").exists() else {}
             b64 = base64.b64encode(pic.read_bytes()).decode()
-            focus = {"Brussels": "center 20%", "Antwerp": "center 55%", "Ghent": "center 45%"}[city]
+            focus = {"Brussels": "center 100%", "Antwerp": "center 60%", "Ghent": "center 72%"}[city]
             credit = f'<div class="credit">Photo: {credits[city]}</div>' if credits.get(city) else ""
             st.markdown(f'<div class="photo" style="background-image:url(data:image/jpeg;base64,{b64});background-position:{focus}"><span>{hood}, {city}</span></div>{credit}', unsafe_allow_html=True)
         if not isinstance(dates, (tuple, list)) or len(dates) < 2 or dates[1] <= dates[0]:
@@ -248,7 +256,7 @@ with tab_calc:
 <div class="card{' withphoto' if pic.exists() else ''}">
   <div class="kicker">Your {n} nights away could bring in {info("For every night you're away: the predicted price × the chance that night gets booked, added up. Airbnb's fees and cleaning costs are not included.")}</div>
   <div class="big">{eur(res['income'])}</div>
-  <div class="range">likely between {eur(r50(res['income'] * lo_r))} and {eur(r50(res['income'] * hi_r))} {info("How precise our estimate is for a typical place like yours: we retrained the models 15 times on resampled data, and 8 out of 10 versions landed in this range. Great photos and quick replies can put you above it.")}</div>
+  <div class="range">likely between {eur(r50(res['income'] * lo_r))} and {eur(r50(res['income'] * hi_r))} {info("If we train the models again on slightly different data, the estimate for the same place usually stays within this range. Great photos and quick replies can put you above it.")}</div>
   <div class="tangible">That's about <b>{eur(res['income'] / max(n, 1))}</b> for every day you're away.</div>
   {budget_line}
   <div class="row">
@@ -351,24 +359,31 @@ with tab_model:
     pm, bm, se = META["price"], META["booking"], META["season"]
     st.markdown('<div class="hero">How it <em>works</em></div>', unsafe_allow_html=True)
     st.markdown('<div class="lead">Two machine learning models do the work. One predicts what a night costs, the other how likely it is to be booked.</div>', unsafe_allow_html=True)
-    st.markdown(f"""<div class="formula"><div style="font-size:17px">For every night of your trip:</div><div class="box"><b>Price model</b><br>€ per night</div><div class="op">×</div>
-<div class="box"><b>Booking model</b><br>chance the night is booked</div><div class="op">→</div><div style="font-size:17px">add up all nights</div>
-<div class="op">=</div><div class="box" style="background:{SEA};color:{SAND};border-color:{SEA}"><b>Expected earnings</b></div></div>
+    st.markdown(f"""<div class="formula"><div style="font-size:17px">For every night of your trip:</div>
+<div class="box model"><b>Price model</b><span class="sub">regression · € per night</span></div><div class="op">×</div>
+<div class="box model"><b>Booking model</b><span class="sub">classification · chance the night is booked</span></div><div class="op">→</div>
+<div class="box">add up all nights</div><div class="op">=</div>
+<div class="box" style="color:{SEA}"><b>expected earnings</b></div></div>
 <div class="small">Both predictions are adjusted for each night: the week of the year and the day of the week (for the booking chance), and the season and yearly price growth (for the price).</div>""", unsafe_allow_html=True)
+
+    rp, rb = pm["results"]["LightGBM"], bm["results"]["LightGBM"]
+    ta, tp = np.array(pm["test_scatter"]["actual"]), np.array(pm["test_scatter"]["pred"])
+    within = lambda t: (np.abs(tp - ta) / ta <= t).mean() * 100
+    rank = pd.Series(ta).rank().corr(pd.Series(tp).rank())
+    better = (1 - rp["test_mae"] / pm["results"]["Neighborhood median"]["test_mae"]) * 100
 
     st.header("1. Split the data")
     sp = pm["split"]
     tot = sum(sp.values())
     st.markdown(f"""A model is only useful if it works on apartments it has never seen. So the {tot:,} listings are split in three, and every listing lands in exactly one part.
-<div class="split"><div style="flex:{sp['train']};background:{SEA};color:{PAPER}">Train · {sp['train']:,}</div>
-<div style="flex:{sp['val']};background:#C98A4B">Validation · {sp['val']:,}</div><div style="flex:{sp['test']};background:{INK};color:{PAPER}">Test · {sp['test']:,}</div></div>""",
+<div class="split"><div style="flex:{sp['train']} 1 0;background:{SEA};color:{PAPER}">Train · {sp['train']:,}</div>
+<div style="flex:{sp['val']} 1 0;background:#C98A4B">Validation · {sp['val']:,}</div><div style="flex:{sp['test']} 1 0;background:{INK};color:{PAPER}">Test · {sp['test']:,}</div></div>
+<div class="splitlab"><div style="flex:{sp['train']} 1 0"><div><b>Train (70%)</b><br>The models learn the patterns here.</div></div>
+<div style="flex:{sp['val']} 1 0"><div><b>Validation (15%)</b><br>Tune the settings, decide when to stop adding trees, pick the best model.</div></div>
+<div style="flex:{sp['test']} 1 0"><div><b>Test (15%)</b><br>Opened once, at the very end, for an honest score.</div></div></div>""",
                 unsafe_allow_html=True)
-    c1, c2, c3 = st.columns(3)
-    c1.markdown("**Train (70%)**  \nThe models learn the patterns here.")
-    c2.markdown("**Validation (15%)**  \nUsed to tune the settings, decide when to stop adding trees, and pick the best model.")
-    c3.markdown("**Test (15%)**  \nOpened once, at the very end, for an honest score.")
 
-    st.header("2. Four models, one winner")
+    st.header("2. Comparing four models")
     st.markdown("We start simple and only add complexity when it makes the predictions better. Every model is trained on the same data; the winner is picked on the validation set.")
 
     def table(res, cols, fmt, better):
@@ -384,7 +399,13 @@ with tab_model:
     st.subheader("Price model", help="Regression. Score: mean absolute error, the average number of euros a prediction is off. Lower is better.")
     table(pm["results"], ["val_mae", "test_mae"], lambda x: f"€{x:.0f} off", "low")
     r = pm["results"]
-    st.markdown(f'<div class="small">LightGBM is {(1 - r["LightGBM"]["test_mae"] / r["Neighborhood median"]["test_mae"]) * 100:.0f}% more accurate than the baseline and explains {r["LightGBM"]["test_r2"] * 100:.0f}% of the price differences (R²).</div>', unsafe_allow_html=True)
+    ta, tp = np.array(pm["test_scatter"]["actual"]), np.array(pm["test_scatter"]["pred"])
+    within = lambda t: (np.abs(tp - ta) / ta <= t).mean() * 100
+    rank = pd.Series(ta).rank().corr(pd.Series(tp).rank())
+    st.markdown(f"""<div class="small">On the test set, LightGBM is off by €{r["LightGBM"]["test_mae"]:.0f} a night on average, {(1 - r["LightGBM"]["test_mae"] / r["Neighborhood median"]["test_mae"]) * 100:.0f}% less than the baseline, and explains {r["LightGBM"]["test_r2"] * 100:.0f}% of the price differences (R²).
+For {within(0.2):.0f}% of the apartments the predicted price is within 20% of the real one ({within(0.3):.0f}% within 30%).
+It is best at comparing: it puts places in almost the same order from cheap to expensive as reality (rank correlation {rank:.2f}, where 1 is perfect).
+That is what the recommendations and the neighborhood map rely on.</div>""", unsafe_allow_html=True)
     st.subheader("Booking model", help="Classification. Score: AUC, how well the model separates booked nights from free nights. 0.5 is guessing, 1.0 is perfect.")
     table(bm["results"], ["val_auc", "test_auc"], lambda x: f"AUC {x:.2f}", "high")
     r = bm["results"]
@@ -409,7 +430,7 @@ with tab_model:
 (€{pw['mean']:.1f} ± {pw['std']:.1f} off per night). For the booking chance, LightGBM ({bw['LightGBM']['mean']:.3f}) and random forest
 ({bw['Random forest']['mean']:.3f}) are close; LightGBM is slightly better on average, so we keep it.</div>""", unsafe_allow_html=True)
 
-    st.header("3. Watch it learn")
+    st.header("3. How the model learns")
     st.markdown(f"Gradient boosting adds one small tree at a time, and every tree corrects the errors of the ones before. Press ▶ to see the price model's predictions for all {len(pm['convergence']['actual'])} test apartments move toward their real price.")
     conv = pm["convergence"]
     lim = [0, max(max(conv["actual"]), 600)]
@@ -431,7 +452,7 @@ with tab_model:
     st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
 
     cv = pm["curve"]
-    st.subheader("Error goes down, until it doesn't", help="Early stopping: we keep adding trees while the validation error improves, and stop once it has not improved for 150 trees.")
+    st.subheader("Training and validation error", help="Early stopping: we keep adding trees while the validation error improves, and stop once it has not improved for 150 trees.")
     fig = go.Figure([go.Scatter(x=cv["iters"], y=cv["train"], name="training", line=dict(color=SEA, width=3)),
                      go.Scatter(x=cv["iters"], y=cv["val"], name="validation", line=dict(color="#C98A4B", width=3))])
     fig.add_vline(x=cv["best_iteration"], line_dash="dash", line_color=CLAY,
@@ -454,7 +475,7 @@ with tab_model:
     st.markdown("Mean absolute SHAP value on the test set: how many euros each feature moves the price, on average.")
     st.plotly_chart(style(fig, 440), width="stretch", config={"displayModeBar": False})
 
-    st.header("5. Can we trust the booking chance?")
+    st.header("5. Checking the booking chance")
     cb = bm["calibration"]
     fig = go.Figure([go.Scatter(x=[0, 0.7], y=[0, 0.7], mode="lines", line=dict(color=CLAY, dash="dash"), hoverinfo="skip"),
                      go.Scatter(x=cb["pred"], y=cb["obs"], mode="markers+lines", marker=dict(color=SEA, size=11), line=dict(color=SEA),
@@ -523,37 +544,57 @@ listings by size, price, comfort and location, without any labels. That is unsup
     st.dataframe(prof, hide_index=True, width="stretch")
     st.markdown('<div class="small">Medians per group. Location turned out not to separate the groups much: size and type of building do.</div>', unsafe_allow_html=True)
 
+    st.subheader("Zones within each city", help="K-means on the coordinates only. Used to explore the cities; the predictions use the exact coordinates instead.")
+    st.markdown('<div class="small">A second k-means, on the coordinates alone, splits each city into zones where listings cluster together. Big official neighborhoods, like Ghent\'s Binnenstad, turn out to hold several zones. The model itself uses each listing\'s exact coordinates, so it learns these differences directly; the zones are for exploring, not for predicting.</div>', unsafe_allow_html=True)
+    zc = st.segmented_control("City", ["Ghent", "Antwerp", "Brussels"], default="Ghent", key="zone_city", label_visibility="collapsed") or "Ghent"
+    zd = json.load(open(core.M / "clusters.json"))["zones"][zc]
+    gz = core.geo(zc)
+    pal = [SEA, CLAY, "#C98A4B", "#8FB0B9", INK, "#6B8F71", "#B5651D", "#4F6D7A", "#9C6644", "#3D5A80", "#E3A06A", "#7A9E7E"]
+    fig = go.Figure(go.Choroplethmap(geojson=gz, locations=[f["properties"]["neighbourhood"] for f in gz["features"]], featureidkey="properties.neighbourhood",
+                                     z=[0] * len(gz["features"]), colorscale=[[0, "#EFE7DC"], [1, "#EFE7DC"]], showscale=False,
+                                     marker_line_color="#CDBFAE", marker_line_width=1, hoverinfo="location"))
+    pts = zd["points"]
+    fig.add_trace(go.Scattermap(lat=pts["lat"], lon=pts["lon"], mode="markers", marker=dict(size=5, color=[pal[z % len(pal)] for z in pts["zone"]], opacity=0.75),
+                                hoverinfo="skip"))
+    fig.add_trace(go.Scattermap(lat=[z["lat"] for z in zd["zones"]], lon=[z["lon"] for z in zd["zones"]], mode="text",
+                                text=[eur(z["median_price"]) for z in zd["zones"]], textfont=dict(size=14, color=INK),
+                                hovertext=[f"{z['n']} listings · median {eur(z['median_price'])}" for z in zd["zones"]], hoverinfo="text"))
+    lat0 = float(np.median(pts["lat"])); lon0 = float(np.median(pts["lon"]))
+    fig.update_layout(map=dict(style="white-bg", center=dict(lat=lat0, lon=lon0), zoom={"Antwerp": 11, "Ghent": 11.2, "Brussels": 11.2}[zc]))
+    st.plotly_chart(style(fig, 520), width="stretch", config={"displayModeBar": False})
+    st.markdown('<div class="small">Each color is one zone; the labels show the median price per night of its listings.</div>', unsafe_allow_html=True)
+
     st.header("8. How precise is the estimate?")
     unc = json.load(open(core.M / "bootstrap" / "info.json"))
     c1, c2 = st.columns(2)
     with c1:
         st.subheader("For a typical place like yours", help="Bootstrap: we retrained both models 15 times, each on a resampled version of the training data, and looked at how much the prediction moves.")
-        st.markdown(f"""The range below the amount comes from retraining both models {unc['n']} times on resampled data.
-For a typical place, 8 out of 10 versions land within about **±{unc['median_relative_width'] * 50:.0f}%** of the estimate.
+        st.markdown(f"""The range below the amount comes from retraining both models {unc['n']} times on slightly different (resampled) data.
+If we train the models again on slightly different data, the estimate for the same place usually changes by less than **{unc['median_relative_width'] * 50:.0f}%**.
 So the estimate is solid for an average host with a place like yours.""")
     with c2:
-        st.subheader("Your own result depends on you", help="Real earnings (asking price × estimated occupancy) of test apartments, divided by what the models predicted for them.")
-        st.markdown(f"""Individual hosts with similar places earn quite different amounts: for 8 out of 10 test apartments, between
-**{unc['host_spread_80'][0]:.1f}×** and **{unc['host_spread_80'][1]:.1f}×** the estimate. Great photos, good reviews and quick replies make the difference,
-and the quick wins in the calculator are a first step.""")
+        st.subheader("Your own result depends on you", help=f"Real earnings (asking price × estimated occupancy) of test apartments, divided by what the models predicted. For 8 out of 10 test apartments the ratio was between {unc['host_spread_80'][0]:.1f}× and {unc['host_spread_80'][1]:.1f}×.")
+        st.markdown(f"""Real hosts with similar places earn different amounts: for half of them, between about **{unc['host_spread_50'][0]:.1f}×** and **{unc['host_spread_50'][1]:.1f}×** our estimate.
+Part of that is the host (photos, reviews, quick replies), part is that real occupancy can only be estimated from reviews.""")
     occ = unc["mean_occupancy"]
-    st.markdown(f"""**A cautious estimate.** Occupancy is estimated from reviews, assuming roughly half of the guests write one; not every guest does.
+    st.markdown(f"""**On the safe side.** Occupancy is estimated from reviews, assuming roughly half of the guests write one; not every guest does.
 Our average occupancy is {occ['Antwerp'] * 100:.0f}% in Antwerp, {occ['Ghent'] * 100:.0f}% in Ghent and {occ['Brussels'] * 100:.0f}% in Brussels,
 while AirROI, a commercial data provider that tracks calendars daily, reports about 41% for Antwerp and 50% for Brussels.
 So real earnings may well be higher than our estimate, and both sources rank the cities the same way.""")
 
-    st.header("Good to know")
+    st.header("Limitations")
     st.markdown("""- Airbnb shows **asking prices**, not what guests paid, and the earnings leave out Airbnb's fees and cleaning costs.
 - **Square meters** are not used: most hosts don't fill them in, so the model can't learn from them. Bedrooms, bathrooms and guests capture the size instead.
-- Occupancy comes from Inside Airbnb's review-based estimate, which is capped at 70% of the year.
+- Inside Airbnb never estimates more than 70% occupancy (about 255 nights a year), so for very popular places the real number may be higher.
 - Price growth is measured over six months only; older snapshots in the archive have no prices.
-- Short-term rental rules differ per city. Check yours before renting out your place.""")
+- Short-term rental rules differ per city. Check yours before renting out your place.
+- **Next step:** retrain every quarter when Inside Airbnb publishes new data. The scripts in the `pipeline` folder on GitHub make that a matter of minutes.""")
 
 # ---------------------------------------------------------------- data
 with tab_data:
     pr, sm = META["prep"]["cities"], META["summary"]
     st.markdown('<div class="hero">The <em>data</em></div>', unsafe_allow_html=True)
-    st.markdown('<div class="lead">Everything comes from <a href="https://insideairbnb.com/get-the-data/">Inside Airbnb</a>, an independent project that publishes public Airbnb listings: each apartment\'s features, its price, and a calendar for the year ahead.</div>', unsafe_allow_html=True)
+    st.markdown('<div class="lead">Everything comes from <a href="https://insideairbnb.com/get-the-data/">Inside Airbnb</a>, an independent project that publishes public Airbnb listings: each apartment\'s features and price, plus a calendar that says for every day of the coming year whether the place is still available.</div>', unsafe_allow_html=True)
     c = st.columns(4)
     c[0].metric("Listings used", f"{sum(v['final'] for v in pr.values()):,}", help="Entire apartments and houses that were active in the last year.")
     c[1].metric("Antwerp", f"{pr['Antwerp']['final']:,}")
@@ -569,6 +610,8 @@ with tab_data:
 - **Only active listings**: at least one review in the last 12 months and not blocked all year.
 - **Extreme prices removed**: the cheapest and most expensive 1% per city, which are mostly errors or luxury outliers.
 - **Amenities**: Airbnb's free-text list (100+ items) was turned into 28 yes/no columns, like *dishwasher* or *balcony*.
+- **The calendar** was used for the difference between weekdays (Friday and Saturday nights get booked more) and for our first version of the booking model.
+- **Review dates** (not the review texts) show how many guests stayed each week; that gives the busy and quiet weeks and each listing's real occupancy.
 - **Distance to the center** was computed from each listing's coordinates (feature engineering). In the app, your address is turned into coordinates the same way.""")
 
     st.header("Prices per night")
@@ -589,26 +632,6 @@ with tab_data:
 - **Offer:** 28 amenities, minimum stay
 - **Reputation:** guest rating
 - **Time:** week of the year and weekday (for the booking chance), season and yearly growth (for the price)""")
-
-    st.header("Zones within each city")
-    st.markdown('<div class="small">K-means on the coordinates alone splits each city into zones where listings cluster together. Big official neighborhoods, like Ghent\'s Binnenstad, turn out to hold several zones. The model itself uses each listing\'s exact coordinates, so it learns these differences directly.</div>', unsafe_allow_html=True)
-    zc = st.segmented_control("City", ["Ghent", "Antwerp", "Brussels"], default="Ghent", key="zone_city", label_visibility="collapsed") or "Ghent"
-    zd = json.load(open(core.M / "clusters.json"))["zones"][zc]
-    gz = core.geo(zc)
-    pal = [SEA, CLAY, "#C98A4B", "#8FB0B9", INK, "#6B8F71", "#B5651D", "#4F6D7A", "#9C6644", "#3D5A80", "#E3A06A", "#7A9E7E"]
-    fig = go.Figure(go.Choroplethmap(geojson=gz, locations=[f["properties"]["neighbourhood"] for f in gz["features"]], featureidkey="properties.neighbourhood",
-                                     z=[0] * len(gz["features"]), colorscale=[[0, "#EFE7DC"], [1, "#EFE7DC"]], showscale=False,
-                                     marker_line_color="#CDBFAE", marker_line_width=1, hoverinfo="location"))
-    pts = zd["points"]
-    fig.add_trace(go.Scattermap(lat=pts["lat"], lon=pts["lon"], mode="markers", marker=dict(size=5, color=[pal[z % len(pal)] for z in pts["zone"]], opacity=0.75),
-                                hoverinfo="skip"))
-    fig.add_trace(go.Scattermap(lat=[z["lat"] for z in zd["zones"]], lon=[z["lon"] for z in zd["zones"]], mode="text",
-                                text=[eur(z["median_price"]) for z in zd["zones"]], textfont=dict(size=14, color=INK),
-                                hovertext=[f"{z['n']} listings · median {eur(z['median_price'])}" for z in zd["zones"]], hoverinfo="text"))
-    lat0 = float(np.median(pts["lat"])); lon0 = float(np.median(pts["lon"]))
-    fig.update_layout(map=dict(style="white-bg", center=dict(lat=lat0, lon=lon0), zoom={"Antwerp": 11, "Ghent": 11.2, "Brussels": 11.2}[zc]))
-    st.plotly_chart(style(fig, 520), width="stretch", config={"displayModeBar": False})
-    st.markdown('<div class="small">Each color is one zone; the labels show the median price per night of its listings.</div>', unsafe_allow_html=True)
 
     st.header("A look at the cleaned data")
     st.markdown('<div class="small">A random sample of 400 listings. Sort by clicking a column.</div>', unsafe_allow_html=True)
