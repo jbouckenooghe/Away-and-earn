@@ -231,11 +231,16 @@ def neighborhood_of(city: str, lat: float, lon: float):
 
 
 @lru_cache(maxsize=256)
-@lru_cache(maxsize=512)
+_GEO_CACHE = {}
+
+
 def geocode(address: str, city: str):
     """Find the address. Tries three free map services in turn, because one of them can be
     busy or can block requests from shared cloud servers. Returns (lat, lon, label) or None."""
     import requests
+    key = (address.lower(), city)
+    if key in _GEO_CACHE:  # only successful lookups are remembered, so a failure is retried next time
+        return _GEO_CACHE[key]
     q = f"{address}, {city}, Belgium"
     ua = {"User-Agent": "away-and-earn/1.0 (Vlerick student project; github.com/jbouckenooghe/Away-and-earn)"}
     tries = [
@@ -254,12 +259,14 @@ def geocode(address: str, city: str):
     for url, params, parse in tries:
         try:
             r = requests.get(url, params=params, headers=ua, timeout=6)
+            print(f"[geocode] {url.split('/')[2]} -> HTTP {r.status_code}", flush=True)
             if r.status_code == 200:
                 hit = parse(r.json())
                 if hit:
-                    return float(hit[0]), float(hit[1]), hit[2]
-        except Exception:
-            pass
+                    _GEO_CACHE[key] = (float(hit[0]), float(hit[1]), hit[2])
+                    return _GEO_CACHE[key]
+        except Exception as e:
+            print(f"[geocode] {url.split('/')[2]} -> {type(e).__name__}: {e}", flush=True)
     return None
 
 
