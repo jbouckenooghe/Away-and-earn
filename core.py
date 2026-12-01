@@ -230,7 +230,6 @@ def neighborhood_of(city: str, lat: float, lon: float):
     return None
 
 
-@lru_cache(maxsize=256)
 _GEO_CACHE = {}
 
 
