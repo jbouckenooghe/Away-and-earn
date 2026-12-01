@@ -18,11 +18,11 @@ Expected earnings = Σ over your nights of **predicted price × chance the night
 Each model was compared with a baseline, a linear model and a random forest on a 70/15/15 train/validation/test split. The winner was picked on the validation set, double-checked with 5-fold cross-validation, and the test set was used once.
 
 On top of the models:
-- **Seasonality**: demand per month from guest review dates (2023–2026), weekday effects from the calendar, and seasonal prices from the March, June and September 2026 snapshots.
+- **Seasonality**: demand per week from guest review dates (2023–2026), so busy weeks and events like the Gentse Feesten stand out; weekday effects from the calendar; seasonal prices from the March, June and September 2026 snapshots.
 - **Price growth**: the same listings, March → September 2026, annualized (≈ 2% a year).
 - **What-if recommendations**: each realistic change is run through both models and ranked by extra income.
 - **SHAP** explanations for every price.
-- **Your address** is looked up in OpenStreetMap; the app finds the neighborhood and the exact coordinates, which are features of both models.
+- **Your address** is looked up in OpenStreetMap (with Photon and ArcGIS as backups); the app finds the neighborhood and the exact coordinates, which are features of both models.
 - **Types of places** (unsupervised): k-means groups all listings by size, price, comfort and location; the app tells you which group yours belongs to. A second k-means on coordinates shows the zones within each city.
 - **Precision band**: both models retrained 15 times on bootstrap samples; the app shows the middle 80% of their estimates.
 
