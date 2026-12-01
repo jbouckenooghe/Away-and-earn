@@ -231,18 +231,35 @@ def neighborhood_of(city: str, lat: float, lon: float):
 
 
 @lru_cache(maxsize=256)
+@lru_cache(maxsize=512)
 def geocode(address: str, city: str):
-    """Look the address up in OpenStreetMap (Nominatim). Returns (lat, lon, label) or None."""
+    """Find the address. Tries three free map services in turn, because one of them can be
+    busy or can block requests from shared cloud servers. Returns (lat, lon, label) or None."""
     import requests
-    try:
-        r = requests.get("https://nominatim.openstreetmap.org/search",
-                         params={"q": f"{address}, {city}, Belgium", "format": "json", "limit": 1, "countrycodes": "be"},
-                         headers={"User-Agent": "away-and-earn-student-project"}, timeout=8)
-        hits = r.json()
-        if hits:
-            return float(hits[0]["lat"]), float(hits[0]["lon"]), hits[0].get("display_name", "")
-    except Exception:
-        pass
+    q = f"{address}, {city}, Belgium"
+    ua = {"User-Agent": "away-and-earn/1.0 (Vlerick student project; github.com/jbouckenooghe/Away-and-earn)"}
+    tries = [
+        ("https://nominatim.openstreetmap.org/search",
+         {"q": q, "format": "json", "limit": 1, "countrycodes": "be"},
+         lambda j: (float(j[0]["lat"]), float(j[0]["lon"]), j[0].get("display_name", "")) if j else None),
+        ("https://photon.komoot.io/api/",
+         {"q": q, "limit": 1, "bbox": "2.5,49.4,6.5,51.6"},
+         lambda j: (j["features"][0]["geometry"]["coordinates"][1], j["features"][0]["geometry"]["coordinates"][0],
+                    j["features"][0]["properties"].get("name", "")) if j.get("features") else None),
+        ("https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates",
+         {"SingleLine": q, "f": "json", "maxLocations": 1, "countryCode": "BEL"},
+         lambda j: (j["candidates"][0]["location"]["y"], j["candidates"][0]["location"]["x"],
+                    j["candidates"][0].get("address", "")) if j.get("candidates") and j["candidates"][0].get("score", 0) >= 80 else None),
+    ]
+    for url, params, parse in tries:
+        try:
+            r = requests.get(url, params=params, headers=ua, timeout=6)
+            if r.status_code == 200:
+                hit = parse(r.json())
+                if hit:
+                    return float(hit[0]), float(hit[1]), hit[2]
+        except Exception:
+            pass
     return None
 
 
